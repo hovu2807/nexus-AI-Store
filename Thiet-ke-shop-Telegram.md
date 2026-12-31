@@ -19,16 +19,20 @@ Bot [Nexus AI Store](https://t.me/NexusAIStore0401Bot) đã được tạo. Work
 | Thành phần | Trạng thái đã xác minh |
 | --- | --- |
 | Telegram | Credential riêng của bot đã gắn vào trigger và cả ba node gửi tin. |
-| PostgreSQL | Bốn node đã gắn credential riêng cho database <span style="color:#93c5fd">nexus_ai_store</span>. Có 49 sản phẩm tham khảo, một sản phẩm thử và chưa có mã hàng. |
+| PostgreSQL | Bốn node đã gắn credential riêng cho database <span style="color:#93c5fd">nexus_ai_store</span>. Có 49 sản phẩm tham khảo, một sản phẩm thử và ba mã DEMO khả dụng. |
 | Cloudflare | <span style="color:#93c5fd">CLOUDFLARE_API_TOKEN_N8N</span> đã đọc được cấu hình đúng tunnel, HTTP 200. Chưa kiểm tra quyền ghi. |
 | Định tuyến | Cần thêm tuyến riêng cho webhook trước khi bật workflow. |
 
 ### Thứ tự đưa webhook vào chạy thử
 
+🔵 **Webhook công khai chưa bật.** Cần nghiệm thu qua Telegram sau khi chọn đích triển khai và cấu hình tuyến.
+
+🟢 **Kết quả thử trên PostgreSQL:** Đặt hai mã ở mức 5.000đ/mã tạo đơn 10.000đ. Lần xác nhận thanh toán thứ hai bị từ chối. Hàm giao hàng trả đúng hai mã đã giữ và còn một mã khả dụng. Giao dịch kiểm thử được rollback; ba mã còn nguyên cho lần thử qua Telegram. Chưa xác minh việc gửi tin tới khách.
+
 1. Lưu cấu hình ingress và phiên bản hiện tại ở nơi riêng trên server. Lấy đường dẫn webhook production từ Telegram Trigger của Nexus. Chèn quy tắc khớp chính xác hostname và đường dẫn này trước tuyến mặc định, trỏ tới instance chạy workflow Nexus. Kiểm tra phiên bản ngay trước khi ghi để tránh ghi đè thay đổi đồng thời.
 2. Đọc lại ingress bằng API và kiểm tra connector đã nhận phiên bản mới. Đối chiếu các tuyến cũ. Xác nhận URL webhook mà n8n sẽ đăng ký dùng HTTPS và hostname đã chọn. Nếu phải đổi cấu hình chung hoặc khởi động lại n8n, kiểm tra trước ảnh hưởng tới các workflow cùng instance.
 3. Kích hoạt workflow và kiểm tra URL đăng ký qua getWebhookInfo. Từ chat khách thử, gửi <span style="color:#93c5fd">/shop</span>. Đạt khi tin nhắn trả về chứa sản phẩm và giá từ database Nexus. Đồng thời xác nhận trang gốc của tên miền vẫn hoạt động.
-4. Xác minh ID quản trị rồi nhập ba mã DEMO cho sản phẩm thử. Đặt hai mã, xác nhận thanh toán giả lập và đối chiếu lịch sử giao. Tồn khả dụng cuối cùng phải bằng một.
+4. Xác minh ID quản trị và kiểm tra ba mã DEMO đã có cho sản phẩm thử. Đặt hai mã, xác nhận thanh toán giả lập và đối chiếu lịch sử giao. Tồn khả dụng cuối cùng phải bằng một.
 
 Nếu nghiệm thu định tuyến thất bại, tắt workflow Nexus và gỡ riêng quy tắc vừa thêm. Đối chiếu cấu hình hiện hành trước khi khôi phục để giữ các thay đổi của dịch vụ khác.
 
