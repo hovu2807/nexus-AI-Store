@@ -3,7 +3,7 @@
 **Phạm vi:** Bản thử nghiệm của <span style="color:#67e8f9">shop Telegram</span>. Khách chọn hàng và nhận mã trong chat riêng. Chủ shop nhập kho, xem tồn và xác nhận thanh toán giả lập ngay trên Telegram.
 
 🟢 **Đã kiểm tra** nghiệp vụ SQL bằng PostgreSQL nhúng PGlite.  
-🔵 **Chờ nghiệm thu** trên n8n và bot Telegram staging, từ lúc nhận tin nhắn đến lúc khách nhận mã.
+🔵 **Chờ nghiệm thu** trên bot Telegram đang chạy, từ lúc nhận tin nhắn đến lúc khách nhận mã.
 
 | Tệp bàn giao | Dùng khi nào |
 | --- | --- |
@@ -14,27 +14,20 @@
 
 ## Trạng thái triển khai ngày 31/12/2026
 
-Bot [Nexus AI Store](https://t.me/NexusAIStore0401Bot) đã được tạo. Workflow đang tắt trong khi chờ cấu hình webhook. Nhập lại JSON mẫu ở giai đoạn này có thể làm mất liên kết credential trên bản đã cấu hình.
+Bot [Nexus AI Store](https://t.me/NexusAIStore0401Bot) đã được tạo. Workflow đã bật trên instance vận hành. Telegram đã đăng ký webhook HTTPS, không có update tồn đọng hoặc lỗi giao nhận tại thời điểm kiểm tra. Nhập lại JSON mẫu ở giai đoạn này có thể làm mất liên kết credential trên bản đã cấu hình.
 
 | Thành phần | Trạng thái đã xác minh |
 | --- | --- |
 | Telegram | Credential riêng của bot đã gắn vào trigger và cả ba node gửi tin. |
 | PostgreSQL | Bốn node đã gắn credential riêng cho database <span style="color:#93c5fd">nexus_ai_store</span>. Có 49 sản phẩm tham khảo, một sản phẩm thử và ba mã DEMO khả dụng. |
 | Cloudflare | <span style="color:#93c5fd">CLOUDFLARE_API_TOKEN_N8N</span> đã đọc được cấu hình đúng tunnel, HTTP 200. Chưa kiểm tra quyền ghi. |
-| Định tuyến | Cần thêm tuyến riêng cho webhook trước khi bật workflow. |
+| Định tuyến | Webhook sử dụng tuyến hiện có của instance vận hành. |
 
-### Thứ tự đưa webhook vào chạy thử
+### Nghiệm thu trên Telegram
 
-🔵 **Webhook công khai chưa bật.** Cần nghiệm thu qua Telegram sau khi chọn đích triển khai và cấu hình tuyến.
+Kho vận hành được sao chép từ bản thử, gồm 50 sản phẩm và ba mã DEMO. Dữ liệu phát sinh trên bot được ghi vào kho vận hành. Trong lần thử SQL trước đó, đơn hai mã có tổng 10.000đ và lượt xác nhận thanh toán lặp bị từ chối.
 
-🟢 **Kết quả thử trên PostgreSQL:** Đặt hai mã ở mức 5.000đ/mã tạo đơn 10.000đ. Lần xác nhận thanh toán thứ hai bị từ chối. Hàm giao hàng trả đúng hai mã đã giữ và còn một mã khả dụng. Giao dịch kiểm thử được rollback; ba mã còn nguyên cho lần thử qua Telegram. Chưa xác minh việc gửi tin tới khách.
-
-1. Lưu cấu hình ingress và phiên bản hiện tại ở nơi riêng trên server. Lấy đường dẫn webhook production từ Telegram Trigger của Nexus. Chèn quy tắc khớp chính xác hostname và đường dẫn này trước tuyến mặc định, trỏ tới instance chạy workflow Nexus. Kiểm tra phiên bản ngay trước khi ghi để tránh ghi đè thay đổi đồng thời.
-2. Đọc lại ingress bằng API và kiểm tra connector đã nhận phiên bản mới. Đối chiếu các tuyến cũ. Xác nhận URL webhook mà n8n sẽ đăng ký dùng HTTPS và hostname đã chọn. Nếu phải đổi cấu hình chung hoặc khởi động lại n8n, kiểm tra trước ảnh hưởng tới các workflow cùng instance.
-3. Kích hoạt workflow và kiểm tra URL đăng ký qua getWebhookInfo. Từ chat khách thử, gửi <span style="color:#93c5fd">/shop</span>. Đạt khi tin nhắn trả về chứa sản phẩm và giá từ database Nexus. Đồng thời xác nhận trang gốc của tên miền vẫn hoạt động.
-4. Xác minh ID quản trị và kiểm tra ba mã DEMO đã có cho sản phẩm thử. Đặt hai mã, xác nhận thanh toán giả lập và đối chiếu lịch sử giao. Tồn khả dụng cuối cùng phải bằng một.
-
-Nếu nghiệm thu định tuyến thất bại, tắt workflow Nexus và gỡ riêng quy tắc vừa thêm. Đối chiếu cấu hình hiện hành trước khi khôi phục để giữ các thay đổi của dịch vụ khác.
+🔵 **Chờ lần bắt đầu chat từ khách.** Nhấn Start rồi gửi <span style="color:#93c5fd">/shop</span>. Kiểm tra danh mục và giá trước khi đặt hai mã thử. Cần xác minh ID quản trị trước khi nghiệm thu lệnh xác nhận thanh toán mô phỏng. Thanh toán ngân hàng chưa tích hợp.
 
 ## 1. Từ danh mục đến lúc nhận hàng
 
